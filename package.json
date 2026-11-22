@@ -1,0 +1,18 @@
+{
+  "name": "toy-blasters-online-phase-1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private Socket.IO lobbies for the TOY BLASTERS browser game",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test server/test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
