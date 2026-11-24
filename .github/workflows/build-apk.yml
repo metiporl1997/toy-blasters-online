@@ -1,0 +1,81 @@
+
+name: Build Toy Blasters APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Create Android app
+        run: |
+          mkdir -p www
+
+          cat > www/index.html <<'EOF'
+          <!doctype html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Toy Blasters</title>
+          </head>
+          <body>
+            <p>Loading Toy Blasters...</p>
+          </body>
+          </html>
+          EOF
+
+          cat > package.json <<'EOF'
+          {
+            "name": "toy-blasters-android",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.toyblasters.game",
+            "appName": "Toy Blasters",
+            "webDir": "www",
+            "server": {
+              "url": "https://toy-blasters-online-6.onrender.com"
+            }
+          }
+          EOF
+
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toy-Blasters-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
