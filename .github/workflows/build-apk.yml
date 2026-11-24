@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-apk.yml"
+      - "assets/icon.png"
 
 jobs:
   build:
@@ -52,7 +53,7 @@ jobs:
           }
           EOF
 
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
 
           cat > capacitor.config.json <<'EOF'
           {
@@ -66,6 +67,7 @@ jobs:
           EOF
 
           npx cap add android
+          npx @capacitor/assets generate --android
           npx cap sync android
 
       - name: Build APK
