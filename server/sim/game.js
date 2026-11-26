@@ -20,6 +20,22 @@ const FIRE_DELAY = { pistol: 45, ak: 60, m4: 55, shotgun: 95, sniper: 115, mg: 5
 const RECOIL = { pistol: .55, ak: 1, m4: .7, shotgun: 1.9, sniper: 2.3, mg: .85, dual: .6, gl: 2.4 };
 const RELOAD = { dual: 1900, gl: 2800, pistol: 1350, ak: 1950, m4: 1750, shotgun: 1850, sniper: 2200, mg: 3000 };
 const RADIUS = { pistol: 45, ak: 60, m4: 55, shotgun: 95, sniper: 115, mg: 50, dual: 45, gl: 110 };
+
+// ---- Muzzle geometry (must stay identical to mz()/soldierPose() in public/index.html) ----
+// The soldier atlas is drawn in 256px cells at SOLDIER_RENDER_SCALE world-units-per-cell (in K units).
+// Every number below describes where the *drawn* weapon sits, so bullets leave from the visible barrel.
+const CELL = .275;                                   // SOLDIER_RENDER_SCALE
+const AIM_FOLLOW = .55;                              // share of the aim angle taken by the torso (rest = arms/weapon)
+const SP_SY = [184, 178, 182, 186, 186, 182, 176, 170, 188, 188];
+const SP_HX = [106, 103, 90, 81, 75, 73, 97, 97, 114, 81];
+const GRIP_STAND = [106, 171];                       // grip on the idle frame
+const GRIP_CROUCH = [82, 203];                       // grip on crouch frame 8
+const GRIP_PRONE = [150, 236];                       // grip on prone frame 10
+const REACH = { pistol: 60, dual: 66, ak: 132, m4: 132, shotgun: 138, sniper: 150, mg: 138, gl: 124 };
+// y of the drawn barrel axis in weapon-model units (negative = above the grip origin)
+const BARREL_Y = { pistol: -6.3, dual: -6.5, ak: -6, m4: -6.5, shotgun: -6.5, sniper: -7, mg: -7.5, gl: -7 };
+const RUN_DX = (SP_HX[2] + SP_HX[3] + SP_HX[4] + SP_HX[5]) / 4 - SP_HX[0];
+const RUN_DY = (SP_SY[2] + SP_SY[3] + SP_SY[4] + SP_SY[5]) / 4 - SP_SY[0];
 const TEAM_SCORE = { kill: 100, assist: 50, teamkill: -100 };
 const ASSIST_DAMAGE = 15;
 const round = (n) => Math.round(n * 100) / 100;
@@ -217,18 +233,29 @@ class GameSimulation {
     this.emit('grenadeThrow', { uid: p.uid });
   }
 
+  // World-space muzzle of the drawn weapon: [x, y, barrelAngle]. Same pose maths as the renderer
+  // (grip -> arm rotation about the grip -> torso rotation about the pivot), for any stance and aim angle.
   muzzle(p, weapon) {
-    const g = { pistol: .95, ak: .8, m4: .8, shotgun: .78, sniper: .64, mg: .72, dual: .9, gl: .74 }[weapon];
-    const L = WP[weapon].L * g;
-    const th = -Math.max(-1.1, Math.min(1.1, p.aa || 0));
-    const cx = p.pr ? 11 : 6;
-    const cy = p.pr || p.cr ? -17 : -33;
-    const da = weapon === 'dual' && p.da;
-    const x0 = L + (da ? 9 * g : 0);
-    const y0 = -7 * g + (da ? 6 * g : 0);
-    const x = x0 * Math.cos(th) - y0 * Math.sin(th);
-    const y = x0 * Math.sin(th) + y0 * Math.cos(th);
-    return [p.x + p.dir * (cx + x) * K, p.y + (cy + y) * K, Math.atan2(Math.sin(th), p.dir * Math.cos(th))];
+    const aim = Math.max(-1.1, Math.min(1.1, p.aa || 0));
+    const va = -aim;
+    let grip = GRIP_STAND; let pivot = [SP_HX[0], SP_SY[0]]; let dx = 0; let dy = 0; let share = AIM_FOLLOW;
+    if (p.pr) { grip = GRIP_PRONE; share = 0; }                       // prone: only the weapon/arms rotate
+    else if (!p.on) { const n = (Number(p.vy) || 0) < 0 ? 6 : 7; dx = SP_HX[n] - SP_HX[0]; dy = SP_SY[n] - SP_SY[0]; }
+    else if (p.cr) { grip = GRIP_CROUCH; pivot = [SP_HX[8], SP_SY[8]]; }
+    else if (Math.abs(p.vx) > 4) { dx = RUN_DX; dy = RUN_DY; }
+    const ws = REACH[weapon] / WP[weapon].L;
+    const far = weapon === 'dual' && p.da;
+    const ox = grip[0] + dx; const oy = grip[1] + dy;
+    let mx = ox + ws * (WP[weapon].L + (far ? 9 : 0));
+    let my = oy + ws * (BARREL_Y[weapon] + (far ? 6 : 0));
+    const arm = va * (1 - share); const torso = va * share;
+    if (arm) { const rx = mx - ox; const ry = my - oy; const c = Math.cos(arm); const s = Math.sin(arm); mx = ox + rx * c - ry * s; my = oy + rx * s + ry * c; }
+    if (torso) { const qx = pivot[0] + dx; const qy = pivot[1] + dy; const rx = mx - qx; const ry = my - qy; const c = Math.cos(torso); const s = Math.sin(torso); mx = qx + rx * c - ry * s; my = qy + rx * s + ry * c; }
+    return [
+      p.x + p.dir * (mx - 128) * CELL * K,
+      Math.min(p.y - 1, p.y + (my - 250) * CELL * K),                  // never spawn below the player's feet line
+      Math.atan2(Math.sin(va), p.dir * Math.cos(va)),
+    ];
   }
 
   shoot(p) {
