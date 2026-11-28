@@ -1,11 +1,12 @@
 'use strict';
 
 const K = 1.35;
-const MW = 4800;
+const MW_DEFAULT = 4800;
+const MW_FACTORY = 10800; // map 0 (Factory Warzone) has its own width; other maps keep 4800
 const GY = 1100;
 const GRAV = 2200;
 const GSP = 860;
-const MAP_NAMES = ['City Ruins', 'Military Base', 'Desert', 'Warehouse'];
+const MAP_NAMES = ['Factory Warzone', 'Military Base', 'Desert', 'Warehouse'];
 const WP = {
   pistol: { d: 22, r: 350, m: 12, s: 1000, p: 1, sp: .02, rs: 48, L: 24 },
   ak: { d: 14, r: 110, m: 30, s: 1100, p: 1, sp: .05, rs: 90, L: 54 },
@@ -41,6 +42,8 @@ const ASSIST_DAMAGE = 15;
 const round = (n) => Math.round(n * 100) / 100;
 
 function buildMap(mapIndex) {
+  const MW = mapIndex === 0 ? MW_FACTORY : MW_DEFAULT;
+  let NB = Infinity;
   const PL = [[0, GY, MW, 100]];
   const CR = [];
   const IT0 = [];
@@ -55,8 +58,69 @@ function buildMap(mapIndex) {
   const tw = (x, n) => { for (let k = 1; k <= n; k += 1) fm(x + (k % 2 ? 0 : 80), 110 * k, k === n ? 190 : 120); };
   const dn = (x, n, w) => { for (let k = 0; k < n; k += 1) cm(x + k * 60, 0, w - k * 120, 28 * (k + 1)); };
   if (mapIndex === 0) {
-    fm(180, 110, 320); fm(180, 220, 200); fm(180, 330, 110); cm(500, 0, 40, 100, 0, 'c'); cm(700, 0, 70, 32, 150); cm(850, 0, 34, 50, 60, 'b'); cm(900, 0, 70, 64, 150);
-    fm(1000, 130, 760); cm(1000, 0, 36, 60, 0, 'c'); cm(1300, 0, 60, 60, 150); cm(1580, 0, 130, 64, 0, 'k'); fm(1180, 260, 160); fm(1400, 370, 200); fm(1900, 110, 160); cm(1980, 0, 160, 56, 0, 'v'); cm(1960, 110, 34, 50, 60, 'b'); lm(200, 0, 330); lm(1260, 130, 260); f1(2250, 110, 300); c1(2330, 110, 50, 50, 120);
+    const C=(MW-4800)/2,FX=(x,w)=>4240-x-w;
+    fm(40,110,560);
+    fm(760,110,500);
+    fm(1500,110,400);
+    f1(2150+C,110,500);
+    fm(300,220,540);
+    fm(980,220,520);
+    fm(1700,220,400);
+    f1(2200+C,220,400);
+    fm(100,330,350);
+    fm(840,330,420);
+    fm(1560,330,400);
+    f1(2250+C,330,300);
+    fm(700,440,300);
+    fm(1500,440,400);
+    NB=PL.length;
+    cm(660,0,34,50,90,'u');
+    cm(700,0,34,50,90,'u');
+    cm(1300,0,34,50,60,'b');
+    cm(1350,0,80,30,0,'s');
+    cm(1440,0,50,44,120,'g');
+    cm(1960,0,64,64,150);
+    cm(2024,0,64,64,150);
+    cm(1992,64,64,46,150);
+    cm(48,110,56,44,120,'g');
+    cm(170,110,56,56,150);
+    cm(226,110,56,56,150);
+    cm(860,110,34,50,90,'u');
+    cm(900,110,60,60,150);
+    cm(1520,110,56,56,150);
+    cm(1590,110,70,44,120,'g');
+    cm(2160+C,110,34,50,90,'u');
+    cm(600,220,56,56,150);
+    cm(656,220,56,56,150);
+    cm(760,220,60,50,120,'g');
+    cm(1290,220,56,56,150);
+    cm(1350,220,70,44,120,'g');
+    cm(1420,220,56,56,150);
+    cm(1970,220,56,56,150);
+    cm(2050,220,34,50,90,'u');
+    cm(2205+C,220,34,50,60,'b');
+    cm(200,330,56,56,150);
+    cm(400,330,34,50,60,'b');
+    cm(1020,330,56,56,150);
+    cm(1130,330,60,40,120,'g');
+    cm(1900,330,34,50,90,'u');
+    cm(720,440,50,44,120,'g');
+    cm(1520,440,56,56,150);
+    lm(130,0,330);
+    lm(560,0,220);
+    lm(1240,0,330);
+    lm(1860,0,330);
+    lm(960,330,440);
+    lm(1640,330,440);
+    lm(2290+C,0,330);
+    [[40,110,560],[760,110,500],[1500,110,400],[300,220,540],[980,220,520],[1700,220,400],[100,330,350],[840,330,420],[1560,330,400],[700,440,300],[1500,440,400]].forEach(a=>fm(FX(a[0],a[2]),a[1],a[2]));
+    [[660,0,34,50,90,'u'],[700,0,34,50,90,'u'],[1300,0,34,50,60,'b'],[1350,0,80,30,0,'s'],[1440,0,50,44,120,'g'],[1960,0,64,64,150],[2024,0,64,64,150],[1992,64,64,46,150],[48,110,56,44,120,'g'],[170,110,56,56,150],[226,110,56,56,150],[860,110,34,50,90,'u'],[900,110,60,60,150],[1520,110,56,56,150],[1590,110,70,44,120,'g'],[600,220,56,56,150],[656,220,56,56,150],[760,220,60,50,120,'g'],[1290,220,56,56,150],[1350,220,70,44,120,'g'],[1420,220,56,56,150],[1970,220,56,56,150],[2050,220,34,50,90,'u'],[200,330,56,56,150],[400,330,34,50,60,'b'],[1020,330,56,56,150],[1130,330,60,40,120,'g'],[1900,330,34,50,90,'u'],[720,440,50,44,120,'g'],[1520,440,56,56,150]].forEach(a=>cm(FX(a[0],a[2]),a[1],a[2],a[3],a[4],a[5]));
+    [[130,0,330],[560,0,220],[1240,0,330],[1860,0,330],[960,330,440],[1640,330,440]].forEach(a=>lm(4240-a[0],a[1],a[2]));
+    fm(4260,110,440);
+    fm(4620,220,460);
+    lm(4660,0,220);
+    cm(4780,0,64,64,150);
+    cm(4844,0,64,64,150)
   } else if (mapIndex === 1) {
     cm(300, 0, 30, 90); fm(300, 100, 250); cm(420, 0, 50, 45, 120); tw(850, 5); fm(1300, 110, 520); fm(1300, 220, 360); fm(1300, 330, 200); cm(1900, 0, 90, 64, 150); cm(2020, 0, 70, 32, 150); f1(2250, 110, 300); c1(2380, 110, 40, 40, 120); cm(1150, 0, 130, 64, 0, 'k'); cm(1700, 0, 34, 50, 60, 'b'); cm(2150, 0, 60, 56, 0, 'c'); lm(1340, 0, 330);
   } else if (mapIndex === 2) {
@@ -66,15 +130,15 @@ function buildMap(mapIndex) {
     fm(600, 110, 800); fm(700, 220, 600); cm(1500, 0, 150, 60, 0, 'k'); cm(1500, 60, 150, 60, 0, 'k'); cm(1750, 0, 150, 60, 0, 'k'); cm(1000, 0, 60, 50, 150); f1(2250, 220, 300); c1(2350, 220, 50, 50, 120); cm(450, 0, 34, 50, 60, 'b'); lm(750, 0, 220);
   }
   const sy = (x) => { let y = GY; for (const q of CR) if (x > q[0] && x < q[0] + q[2] && q[1] < y) y = q[1]; return y; };
-  const lp = PL.filter((q) => q[1] < GY && q[0] + q[2] / 2 < MW / 2 - 60).sort((a, b) => a[1] - b[1]);
+  const lp = PL.slice(0, NB).filter((q) => q[1] < GY && q[0] + q[2] / 2 < MW / 2 - 60).sort((a, b) => a[1] - b[1]);
   const types = ['ak', 'med', 'dual', 'shotgun', 'm4', 'gl', 'mg', 'ammo'];
   lp.forEach((q, i) => { const x = q[0] + q[2] / 2; const t = i === 0 ? 'sniper' : types[i % 8]; IT0.push([x, q[1], t], [MW - x, q[1], t]); });
   [[600, 'med'], [1150, 'ammo'], [1750, 'mg']].forEach(([x, t]) => IT0.push([x, sy(x), t], [MW - x, sy(MW - x), t]));
-  IT0.push([2400, sy(2400), 'med']);
+  IT0.push([MW / 2, sy(MW / 2), 'med']);
   [150, 330, 1250].forEach((x) => SP.push([x, sy(x) - 2], [MW - x, sy(MW - x) - 2]));
   lp.slice(0, 2).forEach((q) => SP.push([q[0] + q[2] / 2, q[1] - 2], [MW - q[0] - q[2] / 2, q[1] - 2]));
   CR.forEach((q, i) => { q.id = i; });
-  return { PL, CR, SOLID: PL.concat(CR), IT0, SP, LDR };
+  return { PL, CR, SOLID: PL.concat(CR), IT0, SP, LDR, MW };
 }
 
 class GameSimulation {
@@ -93,6 +157,7 @@ class GameSimulation {
     this.eventSeq = 0;
     this.nextProjectileId = 1;
     this.map = buildMap(mapIndex);
+    this.MW = this.map.MW;
     this.P = players.map((row, id) => this.makePlayer(row, id));
     this.B = [];
     this.GR = [];
@@ -173,7 +238,7 @@ class GameSimulation {
     const pick = choices[Math.floor(this.random() * Math.min(2, choices.length))]?.s || [150 + p.id * 60, GY - 2];
     Object.assign(p, {
       x: pick[0], y: pick[1], vx: 0, vy: 0, hp: 100, g: [{ t: 'pistol', m: 12, r: 48 }], c: 0, rl: 0,
-      fire: 0, gn: 2, gcd: 0, cr: false, on: false, dir: pick[0] < MW / 2 ? 1 : -1,
+      fire: 0, gn: 2, gcd: 0, cr: false, on: false, dir: pick[0] < this.MW / 2 ? 1 : -1,
       inv: this.now + 1500, rt: 0, ph: 0, aa: 0, al: 0, pr: false, th: 0, lad: 0, rc: 0,
       nextRespawn: 0, fl: 0, ht: 0, hf: 1, dd: 1, input: { l: 0, r: 0, j: 0, f: 0, c: 0, cu: 0, cd: 0, aiming: 0 },
     });
@@ -307,7 +372,7 @@ class GameSimulation {
     }
     if (!p.lad) p.vy += GRAV * dt;
     const ox = p.x;
-    p.x = Math.max(20, Math.min(MW - 20, p.x + p.vx * dt));
+    p.x = Math.max(20, Math.min(this.MW - 20, p.x + p.vx * dt));
     for (const q of this.map.CR) if (p.y > q[1] + 3 && p.y - 30 < q[1] + q[3] && p.x + 11 > q[0] && p.x - 11 < q[0] + q[2]) p.x = ox < q[0] + q[2] / 2 ? q[0] - 11 : q[0] + q[2] + 11;
     const oy = p.y;
     p.y += p.vy * dt;
@@ -346,7 +411,7 @@ class GameSimulation {
       const n = Math.max(4, Math.ceil(Math.hypot(b.vx, b.vy) * dt / 6));
       for (let s = 0; s < n; s += 1) {
         b.x += b.vx * dt / n; b.y += b.vy * dt / n;
-        if (b.x < 0 || b.x > MW) return false;
+        if (b.x < 0 || b.x > this.MW) return false;
         for (const q of this.map.SOLID) if (b.x > q[0] && b.x < q[0] + q[2] && b.y > q[1] && b.y < q[1] + q[3]) {
           const kind = this.material(q);
           if (this.map.CR.includes(q) && q[4] != null) { q[4] -= b.d; if (q[4] <= 0) this.breakCrate(q, b.o); }
@@ -369,7 +434,7 @@ class GameSimulation {
       g.vy += 1500 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
       for (const q of this.map.CR) if (g.x > q[0] && g.x < q[0] + q[2] && g.y > q[1] + 5 && g.y < q[1] + q[3] - 2) { g.x = g.x < q[0] + q[2] / 2 ? q[0] - 1 : q[0] + q[2] + 1; g.vx *= -.45; }
       for (const q of this.map.SOLID) if (g.vy > 0 && g.x > q[0] && g.x < q[0] + q[2] && oy <= q[1] + 2 && g.y >= q[1]) { g.y = q[1]; g.vy = Math.abs(g.vy) < 120 ? 0 : -g.vy * .35; g.vx *= .7; }
-      g.x = Math.max(0, Math.min(MW, g.x));
+      g.x = Math.max(0, Math.min(this.MW, g.x));
       if (g.t > 0) return true;
       this.explode(g.x, g.y, g.o, 0);
       return false;
@@ -382,7 +447,7 @@ class GameSimulation {
       let hit = g.t <= 0;
       for (let s = 0; s < 4 && !hit; s += 1) {
         g.x += g.vx * dt / 4; g.y += g.vy * dt / 4;
-        if (g.x < 0 || g.x > MW || g.y > GY + 300) return false;
+        if (g.x < 0 || g.x > this.MW || g.y > GY + 300) return false;
         for (const q of this.map.SOLID) if (g.x > q[0] && g.x < q[0] + q[2] && g.y > q[1] && g.y < q[1] + q[3]) { hit = true; break; }
         if (!hit && g.age > .12) for (const p of this.P) if (p.connected && p.hp > 0 && p.team !== this.player(g.o)?.team && this.hitT(p, g)) { hit = true; break; }
       }
