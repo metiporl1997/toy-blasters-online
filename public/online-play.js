@@ -178,8 +178,10 @@
         play(ev.weapon, ev.x);
         if (typeof ejc === 'function') call(ejc, p, ev.weapon);
         const heavy = ev.weapon === 'shotgun' || ev.weapon === 'sniper' || ev.weapon === 'gl';
-        if (typeof boom === 'function') call(boom, ev.x, ev.y, typeof SMK !== 'undefined' && SMK[ev.weapon] ? SMK[ev.weapon] : 2, '#bbb', heavy ? 110 : 60, ev.weapon === 'mg' ? .9 : .6);
-        if (typeof spk === 'function') call(spk, ev.x, ev.y, heavy ? 6 : 3, '#ffd25a', ev.weapon === 'shotgun' ? 520 : 360, .18, ev.angle, ev.weapon === 'shotgun' ? .9 : .5, 200, 1.4);
+        const vm = (typeof muzzleStreak === 'function') ? muzzleStreak(p, ev.x, ev.y, now) : null;
+        const fx0 = vm ? vm[0] : ev.x, fy0 = vm ? vm[1] : ev.y;
+        if (typeof boom === 'function') call(boom, fx0, fy0, typeof SMK !== 'undefined' && SMK[ev.weapon] ? SMK[ev.weapon] : 2, '#bbb', heavy ? 110 : 60, ev.weapon === 'mg' ? .9 : .6);
+        if (typeof spk === 'function') call(spk, fx0, fy0, heavy ? 6 : 3, '#ffd25a', ev.weapon === 'shotgun' ? 520 : 360, .18, ev.angle, ev.weapon === 'shotgun' ? .9 : .5, 200, 1.4);
         if (p === me && typeof SHK !== 'undefined' && SHK[ev.weapon]) shake = Math.max(shake, SHK[ev.weapon]);
         break;
       }
@@ -193,7 +195,9 @@
         break;
       case 'crateBreak':
         if (quiet) break;
-        if (typeof boom === 'function') call(boom, ev.x, ev.y, 22, '#8a6a3a', 230, .8);
+        const vm = (typeof muzzleStreak === 'function') ? muzzleStreak(p, ev.x, ev.y, now) : null;
+        const fx0 = vm ? vm[0] : ev.x, fy0 = vm ? vm[1] : ev.y;
+        if (typeof boom === 'function') call(boom, fx0, fy0, 22, '#8a6a3a', 230, .8);
         play('ri', ev.x);
         break;
       case 'damage': {
